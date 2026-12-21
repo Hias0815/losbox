@@ -1,0 +1,129 @@
+
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Mein Supabase-Test</title>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      max-width: 500px;
+      margin: 40px auto;
+      padding: 20px;
+      background: #f4f4f4;
+    }
+
+    h1 { color: #333; }
+
+    input, button {
+      padding: 12px;
+      font-size: 16px;
+      box-sizing: border-box;
+    }
+
+    input { width: 100%; margin-bottom: 10px; }
+
+    button {
+      width: 100%;
+      background: #238636;
+      color: white;
+      border: none;
+      cursor: pointer;
+    }
+
+    li {
+      background: white;
+      padding: 12px;
+      margin: 8px 0;
+      border-radius: 5px;
+    }
+
+    #status { margin: 15px 0; color: #555; }
+  </style>
+</head>
+
+<body>
+
+  <h1>Supabase-Test</h1>
+
+  <p>Hier kannst du Daten speichern und wieder laden.</p>
+
+  <input id="taskInput" placeholder="Neuen Eintrag eingeben">
+
+  <button onclick="saveTask()">Speichern</button>
+
+  <div id="status">Verbinde mit Supabase ...</div>
+
+  <h2>Gespeicherte Einträge</h2>
+  <ul id="taskList"></ul>
+
+  <script>
+    // HIER DEINE ZUGANGSDATEN EINTRAGEN
+    const SUPABASE_URL = "https://aedjtdvfzbetyqzjwqkk.supabase.co/rest/v1/";
+    const SUPABASE_KEY = "sb_publishable_Pkm7sx0t-QM3vX226SqG8A_2UrlEecW";
+
+    const db = supabase.createClient(
+      SUPABASE_URL,
+      SUPABASE_KEY
+    );
+
+    // Daten aus Supabase laden
+    async function loadTasks() {
+      const { data, error } = await db
+        .from("test_tasks")
+        .select("*")
+        .order("created_at", { ascending: false });
+
+      if (error) {
+        document.getElementById("status").textContent =
+          "Fehler beim Laden: " + error.message;
+        return;
+      }
+
+      const list = document.getElementById("taskList");
+      list.innerHTML = "";
+
+      data.forEach(task => {
+        const li = document.createElement("li");
+        li.textContent = task.title;
+        list.appendChild(li);
+      });
+
+      document.getElementById("status").textContent =
+        data.length + " Einträge erfolgreich geladen.";
+    }
+
+    // Neuen Eintrag speichern
+    async function saveTask() {
+      const input = document.getElementById("taskInput");
+      const title = input.value.trim();
+
+      if (!title) return;
+
+      document.getElementById("status").textContent =
+        "Speichere ...";
+
+      const { error } = await db
+        .from("test_tasks")
+        .insert({ title: title });
+
+      if (error) {
+        document.getElementById("status").textContent =
+          "Fehler beim Speichern: " + error.message;
+        return;
+      }
+
+      input.value = "";
+      await loadTasks();
+    }
+
+    // Beim Start automatisch laden
+    loadTasks();
+  </script>
+
+</body>
+</html>
