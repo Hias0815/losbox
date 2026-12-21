@@ -122,7 +122,33 @@
     }
 
     // Beim Start automatisch laden
-    loadTasks();
+    async function loadTasks() {
+  const { data, error } = await db
+    .from("test_tasks")
+    .select("*");
+
+  console.log("Supabase URL:", SUPABASE_URL);
+  console.log("Supabase Ergebnis:", data);
+  console.log("Supabase Fehler:", error);
+
+  if (error) {
+    document.getElementById("status").textContent =
+      "Fehler: " + error.message;
+    return;
+  }
+
+  const list = document.getElementById("taskList");
+  list.innerHTML = "";
+
+  data.forEach(task => {
+    const li = document.createElement("li");
+    li.textContent = task.title;
+    list.appendChild(li);
+  });
+
+  document.getElementById("status").textContent =
+    data.length + " Einträge geladen.";
+}
   </script>
 
 </body>
